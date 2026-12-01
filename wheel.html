@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+<meta charset="UTF-8">
+<style>
+  body {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    margin: 0;
+    background-color: transparent;
+    font-family: -apple-system, BlinkMacSystemFont, "Microsoft JhengHei", sans-serif;
+    overflow: hidden;
+  }
+  .wheel-wrapper {
+    position: relative;
+    width: 620px;  /* 再放大到 620px */
+    height: 620px; /* 再放大到 620px */
+    border-radius: 50%;
+    padding: 15px;
+    background: #E6CCB2;
+    box-shadow: 0 12px 30px rgba(127, 85, 57, 0.22);
+  }
+  canvas {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    transition: transform 4.5s cubic-bezier(0.15, 0.85, 0.15, 1);
+  }
+  .center-dot {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 40px;
+    height: 40px;
+    background-color: #7F5539;
+    border: 6px solid #FAF5F0;
+    border-radius: 50%;
+    z-index: 5;
+  }
+  .pointer {
+    position: absolute;
+    top: -20px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 0;
+    height: 0;
+    border-left: 22px solid transparent;
+    border-right: 22px solid transparent;
+    border-top: 44px solid #7F5539;
+    z-index: 10;
+    filter: drop-shadow(0 3px 4px rgba(0,0,0,0.2));
+  }
+  button {
+    margin-top: 32px;
+    padding: 18px 48px;
+    font-size: 24px; /* 再放大按鈕文字 */
+    font-weight: bold;
+    letter-spacing: 1px;
+    color: #FAF5F0;
+    background-color: #9C6644;
+    border: none;
+    border-radius: 40px;
+    cursor: pointer;
+    box-shadow: 0 5px 15px rgba(156, 102, 68, 0.3);
+    transition: all 0.2s ease;
+  }
+  button:hover {
+    background-color: #7F5539;
+    transform: translateY(-2px);
+  }
+  button:active {
+    transform: translateY(0);
+  }
+  #result {
+    margin-top: 24px;
+    font-size: 26px; /* 再放大結果文字 */
+    font-weight: bold;
+    color: #582F0E;
+    min-height: 36px;
+    text-align: center;
+  }
+</style>
+</head>
+<body>
+
+<div class="wheel-wrapper">
+  <div class="pointer"></div>
+  <div class="center-dot"></div>
+  <canvas id="wheel" width="800" height="800"></canvas>
+</div>
+<button onclick="spin()">☕ 撳我決定食乜！</button>
+<div id="result"></div>
+
+<script>
+  const items = [
+    "日本壽司 / 丼飯",
+    "暖笠笠打邊爐",
+    "韓式燒肉 / 炸雞",
+    "文青 Cafe 意粉",
+    "地道茶餐廳",
+    "譚仔 / 米線",
+    "泰式料理",
+    "男朋友下廚 ❤️"
+  ];
+  
+  const colors = [
+    "#FAF5F0",
+    "#EDE0D4",
+    "#E6CCB2",
+    "#DDB892"
+  ];
+
+  const canvas = document.getElementById("wheel");
+  const ctx = canvas.getContext("2d");
+  const arc = Math.PI * 2 / items.length;
+  let currentRotation = 0;
+  let isSpinning = false;
+
+  function drawWheel() {
+    for (let i = 0; i < items.length; i++) {
+      const angle = i * arc;
+      ctx.beginPath();
+      ctx.fillStyle = colors[i % colors.length];
+      ctx.moveTo(400, 400);
+      ctx.arc(400, 400, 390, angle, angle + arc);
+      ctx.lineTo(400, 400);
+      ctx.fill();
+      
+      ctx.strokeStyle = "#FAF5F0";
+      ctx.lineWidth = 4;
+      ctx.stroke();
+
+      ctx.save();
+      ctx.translate(400, 400);
+      ctx.rotate(angle + arc / 2);
+      ctx.textAlign = "right";
+      ctx.fillStyle = "#582F0E";
+      ctx.font = "bold 32px 'Microsoft JhengHei', sans-serif"; /* 轉盤字體再放大 */
+      ctx.fillText(items[i], 350, 10);
+      ctx.restore();
+    }
+  }
+
+  function spin() {
+    if (isSpinning) return;
+    isSpinning = true;
+    document.getElementById("result").innerText = "命運轉動中... 🧸";
+    
+    const extraSpins = Math.floor(Math.random() * 360) + 1800;
+    currentRotation += extraSpins;
+    canvas.style.transform = `rotate(${currentRotation}deg)`;
+
+    setTimeout(() => {
+      const actualDeg = currentRotation % 360;
+      const pointerDeg = (270 - actualDeg + 360) % 360;
+      const index = Math.floor(pointerDeg / (360 / items.length));
+      document.getElementById("result").innerText = "✨ 決定咗！今日食：" + items[index];
+      isSpinning = false;
+    }, 4500);
+  }
+
+  drawWheel();
+</script>
+</body>
+</html>
